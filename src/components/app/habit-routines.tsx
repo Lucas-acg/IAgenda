@@ -20,6 +20,7 @@ import {
 import { ALL_WEEKDAYS, WEEKDAY_LABELS, routineDue, routineStreaks } from "@/lib/habit-routines";
 import { toISODate, useStore, type HabitRoutine } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { PushSettings } from "./push-settings";
 
 export function WeekdayPicker({
   days,
@@ -157,7 +158,7 @@ export function RoutineSettings() {
         <WeekdayPicker days={days} onChange={setDays} />
         <div className="space-y-1.5"><Label htmlFor="routine-time">Horário</Label><Input id="routine-time" type="time" required={notify} className="h-11 rounded-xl" value={time} onChange={(e) => setTime(e.target.value)} /></div>
         <div className="flex items-center justify-between gap-3"><Label htmlFor="routine-notify">Notificar no horário</Label><Switch id="routine-notify" checked={notify} onCheckedChange={setNotify} /></div>
-        <p className="text-xs text-muted-foreground">Avisos nos dias programados, com o aplicativo aberto. Hábitos já concluídos não geram aviso.</p>
+        <p className="text-xs text-muted-foreground">Avisos nos dias programados. Hábitos já concluídos não geram aviso.</p>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" className="h-11 rounded-xl">
             <Plus className="size-4" />
@@ -170,6 +171,7 @@ export function RoutineSettings() {
           )}
         </div>
       </form>
+      <PushSettings />
       <ul className="space-y-2">
         {data.habitRoutines.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-2xl border p-3">

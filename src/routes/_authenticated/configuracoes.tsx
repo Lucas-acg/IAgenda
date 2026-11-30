@@ -22,6 +22,8 @@ import { RoutineSettings } from "@/components/app/habit-routines";
 import { ProfilePhotoControl } from "@/components/app/profile-photo";
 import { ImportantDays } from "@/components/app/important-days";
 import { BackupControls } from "@/components/app/backup-controls";
+import { PushSettings } from "@/components/app/push-settings";
+import { disconnectDevicePush } from "@/lib/push-client";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
   head: () => ({
@@ -58,7 +60,7 @@ function AccountActions() {
     <div className="grid gap-2 sm:flex">
       <Button disabled={busy} variant="ghost" className="h-11 rounded-xl text-destructive" onClick={async () => {
         setBusy(true);
-        try { await flush(); } catch { toast.error("Não foi possível salvar suas alterações. Tente sair novamente."); setBusy(false); return; }
+        try { await flush(); await disconnectDevicePush(); } catch { toast.error("Não foi possível salvar ou desativar os avisos deste dispositivo. Tente sair novamente."); setBusy(false); return; }
         await queryClient.cancelQueries(); queryClient.clear();
         const { error } = await supabase.auth.signOut();
         if (error) { toast.error("Não foi possível sair. Tente novamente."); setBusy(false); return; }
@@ -80,7 +82,7 @@ function DeleteAccount() {
           <AlertDialogHeader><AlertDialogTitle>Excluir sua conta?</AlertDialogTitle><AlertDialogDescription>Esta ação não pode ser desfeita. Todos os seus dados serão apagados.</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel className="h-11 rounded-xl">Cancelar</AlertDialogCancel><AlertDialogAction className="h-11 rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={async () => {
             setBusy(true);
-            try { await deleteMyAccount(); await supabase.auth.signOut(); toast.success("Conta excluída"); await navigate({ to: "/auth", replace: true }); }
+            try { await disconnectDevicePush(); await deleteMyAccount(); await supabase.auth.signOut(); toast.success("Conta excluída"); await navigate({ to: "/auth", replace: true }); }
             catch { toast.error("Não foi possível excluir a conta. Tente novamente."); setBusy(false); }
           }}>Excluir conta</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
@@ -243,7 +245,8 @@ function Preferences() {
   );
   return (
     <div className="space-y-3">
-      <Row id="pr-notif" title="Notificações" desc="Avisos de lembretes enquanto o app estiver aberto."><Switch id="pr-notif" checked={data.prefs.notifications} onCheckedChange={toggleNotif} /></Row>
+      <Row id="pr-notif" title="Notificações" desc="Permite avisos locais e nos dispositivos autorizados."><Switch id="pr-notif" checked={data.prefs.notifications} onCheckedChange={toggleNotif} /></Row>
+      <PushSettings />
       <Row id="pr-week" title="Semana começa na segunda" desc="Afeta calendário e comparações semanais."><Switch id="pr-week" checked={data.prefs.weekStartsMonday} onCheckedChange={(v) => setP({ weekStartsMonday: v })} /></Row>
       <div className="py-4"><AppearanceSettings /></div>
       <div className="grid gap-2 pt-2 sm:grid-cols-3">

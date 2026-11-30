@@ -51,3 +51,5 @@ use the editor.
 - Encrypt new backups with browser Web Crypto AES-256-GCM and PBKDF2-SHA256; never persist backup passwords, and retain validation and confirmation for legacy imports.
 - Keep routine notification eligibility in a pure helper; only active, scheduled, incomplete routines with a configured time are notified.
 - Reuse the private owner-scoped photo bucket for important-day photos; persist only paths and serve temporary signed URLs.
+- Use a dedicated no-cache messaging worker for Web Push, owner-scoped device subscriptions, and managed minute callbacks with atomic delivery claims; this prevents cross-account notifications and duplicate or ambiguous replays.
+- Derive VAPID P-256 keys server-side from a managed secret seed and allow only known push-service endpoints without redirects; this keeps credentials private and prevents server-side request forgery.

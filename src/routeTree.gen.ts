@@ -18,6 +18,7 @@ import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authen
 import { Route as AuthenticatedEstatisticasRouteImport } from './routes/_authenticated/estatisticas'
 import { Route as AuthenticatedTelegramRouteImport } from './routes/_authenticated/telegram'
 import { Route as AuthenticatedWhatsappRouteImport } from './routes/_authenticated/whatsapp'
+import { Route as ApiPublicJobsHabitNotificationsRouteImport } from './routes/api/public/jobs/habit-notifications'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as ApiPublicWhatsappWorkerRouteImport } from './routes/api/public/whatsapp/worker'
 
@@ -67,6 +68,12 @@ const AuthenticatedWhatsappRoute = AuthenticatedWhatsappRouteImport.update({
   path: '/whatsapp',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicJobsHabitNotificationsRoute =
+  ApiPublicJobsHabitNotificationsRouteImport.update({
+    id: '/api/public/jobs/habit-notifications',
+    path: '/api/public/jobs/habit-notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWhatsappWebhookRoute =
   ApiPublicWhatsappWebhookRouteImport.update({
     id: '/api/public/whatsapp/webhook',
@@ -88,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/estatisticas': typeof AuthenticatedEstatisticasRoute
   '/telegram': typeof AuthenticatedTelegramRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
+  '/api/public/jobs/habit-notifications': typeof ApiPublicJobsHabitNotificationsRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/api/public/whatsapp/worker': typeof ApiPublicWhatsappWorkerRoute
 }
@@ -100,6 +108,7 @@ export interface FileRoutesByTo {
   '/telegram': typeof AuthenticatedTelegramRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/': typeof AuthenticatedIndexRoute
+  '/api/public/jobs/habit-notifications': typeof ApiPublicJobsHabitNotificationsRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/api/public/whatsapp/worker': typeof ApiPublicWhatsappWorkerRoute
 }
@@ -114,6 +123,7 @@ export interface FileRoutesById {
   '/_authenticated/telegram': typeof AuthenticatedTelegramRoute
   '/_authenticated/whatsapp': typeof AuthenticatedWhatsappRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/api/public/jobs/habit-notifications': typeof ApiPublicJobsHabitNotificationsRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/api/public/whatsapp/worker': typeof ApiPublicWhatsappWorkerRoute
 }
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/estatisticas'
     | '/telegram'
     | '/whatsapp'
+    | '/api/public/jobs/habit-notifications'
     | '/api/public/whatsapp/webhook'
     | '/api/public/whatsapp/worker'
   fileRoutesByTo: FileRoutesByTo
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/telegram'
     | '/whatsapp'
     | '/'
+    | '/api/public/jobs/habit-notifications'
     | '/api/public/whatsapp/webhook'
     | '/api/public/whatsapp/worker'
   id:
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
     | '/_authenticated/telegram'
     | '/_authenticated/whatsapp'
     | '/_authenticated/'
+    | '/api/public/jobs/habit-notifications'
     | '/api/public/whatsapp/webhook'
     | '/api/public/whatsapp/worker'
   fileRoutesById: FileRoutesById
@@ -161,6 +174,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicJobsHabitNotificationsRoute: typeof ApiPublicJobsHabitNotificationsRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   ApiPublicWhatsappWorkerRoute: typeof ApiPublicWhatsappWorkerRoute
 }
@@ -230,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWhatsappRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/jobs/habit-notifications': {
+      id: '/api/public/jobs/habit-notifications'
+      path: '/api/public/jobs/habit-notifications'
+      fullPath: '/api/public/jobs/habit-notifications'
+      preLoaderRoute: typeof ApiPublicJobsHabitNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/whatsapp/webhook': {
       id: '/api/public/whatsapp/webhook'
       path: '/api/public/whatsapp/webhook'
@@ -272,6 +293,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicJobsHabitNotificationsRoute: ApiPublicJobsHabitNotificationsRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   ApiPublicWhatsappWorkerRoute: ApiPublicWhatsappWorkerRoute,
 }

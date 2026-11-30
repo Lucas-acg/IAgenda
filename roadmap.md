@@ -35,11 +35,13 @@
 - [ ] Registrar webhook após publicação (usuário fará registro com segredo copiado do formulário).
 
 # Correções solicitadas em 28/11
-- [ ] Mostrar senha no login, acrescentar visão anual e ordenar semana/mês/ano com mês padrão.
-- [ ] Remover espaçamento compacto e aba Eventos diários e lembretes.
-- [ ] Adicionar horário e configuração de notificação às rotinas.
-- [ ] Adicionar nota e foto privada a dias importantes.
-- [ ] Criptografar exportação e permitir restauração protegida.
-- [ ] Corrigir aplicação da cor na navegação do PWA.
-- [ ] Verificar fluxos, testes e salvar alterações.
-- [ ] Enviar notificações dos hábitos com o aplicativo fechado, registrar dispositivos e configurar envio agendado seguro.
+- [x] Mostrar senha no login, acrescentar visão anual e ordenar semana/mês/ano com mês padrão.
+- [x] Remover espaçamento compacto e aba Eventos diários e lembretes.
+- [x] Adicionar horário e configuração de notificação às rotinas.
+- [x] Adicionar nota e foto privada a dias importantes.
+- [x] Criptografar exportação e permitir restauração protegida.
+- [x] Corrigir aplicação da cor na navegação do PWA.
+- [x] Verificar fluxos, testes e salvar alterações.
+- [x] Enviar notificações dos hábitos com o aplicativo fechado, registrar dispositivos e configurar envio agendado seguro.
+
+- [ ] Confirmar entrega com o PWA fechado em um celular real (aguarda publicação e autorização do aparelho; Chromium automatizado não conclui inscrição real).

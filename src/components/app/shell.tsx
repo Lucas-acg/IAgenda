@@ -107,13 +107,13 @@ const FIRED_KEY = "iagenda:notified";
 function loadFired(): Set<string> { try { return new Set(JSON.parse(localStorage.getItem(FIRED_KEY) || "[]") as string[]); } catch { return new Set(); } }
 
 /** Shows a system notification (via service worker when available, required on Android) plus an in-app toast. */
-async function showNotice(title: string, body: string) {
+async function showNotice(title: string, body: string, tag: string) {
   toast(title, { description: body, duration: 15000 });
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   try {
     const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
-    if (reg) { await reg.showNotification(title, { body, icon: "/icon-512.png" }); return; }
-    new Notification(title, { body, icon: "/icon-512.png" });
+    if (reg) { await reg.showNotification(title, { body, icon: "/icon-512.png", tag }); return; }
+    new Notification(title, { body, icon: "/icon-512.png", tag });
   } catch { /* toast already shown */ }
 }
 
@@ -130,7 +130,7 @@ function useReminderNotifications() {
       const notify = (key: string, title: string, body: string) => {
         if (set.has(key)) return; set.add(key);
         try { localStorage.setItem(FIRED_KEY, JSON.stringify([...set].slice(-300))); } catch { /* ignore */ }
-        void showNotice(title, body);
+        void showNotice(title, body, key);
       };
       const due = (when: Date) => { const diff = now.getTime() - when.getTime(); return diff >= 0 && diff < 10 * 60_000; };
       data.habitRoutines.forEach((r) => {
