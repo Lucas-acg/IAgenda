@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ENTRY_LABEL, appointmentStatus, recordsOn, useStore } from "@/lib/store";
 import { ENTRY_COLOR, ENTRY_ICON, HabitIcon, IconBubble, StatusBadge, AppointmentIcon } from "./shared";
 import { useAdd } from "./add-flow";
+import { ACTIVITIES, moodLabel } from "@/lib/mood";
 import { dateLabel } from "./shell";
 
 export function DayRecords({ date, showHeader = true }: { date: string; showHeader?: boolean }) {
@@ -37,6 +38,8 @@ export function DayRecords({ date, showHeader = true }: { date: string; showHead
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{ENTRY_LABEL[e.type]}{e.value !== undefined && ` · ${e.type === "sono" ? `${e.value}h` : e.type === "agua" ? `${e.value} copo(s)` : e.type === "exercicio" ? `${Math.floor(e.value / 60)}h ${e.value % 60}min` : e.value}`}{e.quality && ` · ${e.quality}`}</p>
               <p className="truncate text-sm text-muted-foreground">{e.time}{e.note && ` · ${e.note}`}</p>
+              {typeof e.mood === "number" && <p className="text-sm font-medium">{moodLabel(e.mood)}</p>}
+              {!!e.activities?.length && <p className="break-words text-xs text-muted-foreground">{e.activities.map((id) => ACTIVITIES.find((a) => a.id === id)?.label ?? id).join(" · ")}</p>}
             </div>
             <Button size="icon" variant="ghost" className="size-11 rounded-xl text-muted-foreground" aria-label="Excluir registro" onClick={() => { removeEntry(e.id); toast.success("Registro excluído"); }}><Trash2 className="size-4" /></Button>
           </li>

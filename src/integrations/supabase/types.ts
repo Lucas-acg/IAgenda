@@ -63,8 +63,10 @@ export type Database = {
       }
       entries: {
         Row: {
+          activities: string[] | null
           date: string
           id: string
+          mood: number | null
           note: string
           quality: string | null
           time: string
@@ -73,8 +75,10 @@ export type Database = {
           value: number | null
         }
         Insert: {
+          activities?: string[] | null
           date: string
           id: string
+          mood?: number | null
           note?: string
           quality?: string | null
           time: string
@@ -83,8 +87,10 @@ export type Database = {
           value?: number | null
         }
         Update: {
+          activities?: string[] | null
           date?: string
           id?: string
+          mood?: number | null
           note?: string
           quality?: string | null
           time?: string
@@ -280,10 +286,13 @@ export type Database = {
           animations: boolean
           calendarView: string
           compact: boolean
+          high_contrast: boolean
           largeText: boolean
           notifications: boolean
           palette: string
+          readable_text: boolean
           showSummary: boolean
+          strong_focus: boolean
           theme: string
           user_id: string
           weekStartsMonday: boolean
@@ -293,10 +302,13 @@ export type Database = {
           animations?: boolean
           calendarView?: string
           compact?: boolean
+          high_contrast?: boolean
           largeText?: boolean
           notifications?: boolean
           palette?: string
+          readable_text?: boolean
           showSummary?: boolean
+          strong_focus?: boolean
           theme?: string
           user_id: string
           weekStartsMonday?: boolean
@@ -306,10 +318,13 @@ export type Database = {
           animations?: boolean
           calendarView?: string
           compact?: boolean
+          high_contrast?: boolean
           largeText?: boolean
           notifications?: boolean
           palette?: string
+          readable_text?: boolean
           showSummary?: boolean
+          strong_focus?: boolean
           theme?: string
           user_id?: string
           weekStartsMonday?: boolean

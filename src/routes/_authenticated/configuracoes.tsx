@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appointmentHasPassed } from "@/lib/calendar-math";
-import { User, CalendarRange, CalendarDays, Cake, SlidersHorizontal, ChevronRight, ChevronLeft, Trash2 } from "lucide-react";
+import { User, CalendarRange, CalendarDays, Cake, SlidersHorizontal, Accessibility, ChevronRight, ChevronLeft, Trash2 } from "lucide-react";
 import { addDays, format, startOfMonth, startOfWeek } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import { ENTRY_LABEL, appointmentStatus, toISODate, useStore, type AppData, type
 import { PageHeader } from "@/components/app/shared";
 import { cn } from "@/lib/utils";
 import { AppearanceSettings } from "@/components/app/appearance-settings";
+import { AccessibilitySettings } from "@/components/app/accessibility-settings";
 import { RoutineSettings } from "@/components/app/habit-routines";
 import { ProfilePhotoControl } from "@/components/app/profile-photo";
 import { ImportantDays } from "@/components/app/important-days";
@@ -29,9 +30,9 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
   head: () => ({
     meta: [
       { title: "Configurações — IAgenda" },
-      { name: "description", content: "Perfil, relatórios, dias importantes, rotinas e preferências." },
+      { name: "description", content: "Perfil, acessibilidade, relatórios, dias importantes, rotinas e preferências." },
       { property: "og:title", content: "Configurações — IAgenda" },
-      { property: "og:description", content: "Perfil, relatórios, dias importantes, rotinas e preferências." },
+      { property: "og:description", content: "Perfil, acessibilidade, relatórios, dias importantes, rotinas e preferências." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -46,6 +47,7 @@ const SECTIONS = [
   { k: "dias", l: "Dias importantes", d: "Aniversários e datas anuais", icon: Cake },
   { k: "rotinas", l: "Hábitos e rotinas", d: "Dias da semana e repetição", icon: Repeat },
   { k: "preferencias", l: "Preferências", d: "Notificações, aparência e dados", icon: SlidersHorizontal },
+  { k: "acessibilidade", l: "Acessibilidade", d: "Texto, contraste, foco e movimento", icon: Accessibility },
   { k: "telegram", l: "Telegram", d: "Compromissos a partir das conversas", icon: Send },
   { k: "conta", l: "Conta", d: "Sair ou excluir sua conta", icon: UserX },
 ] as const;
@@ -145,6 +147,7 @@ function Configuracoes() {
 }
 
 function SectionBody({ k }: { k: Key }) {
+  if (k === "acessibilidade") return <AccessibilitySettings />;
   if (k === "perfil") return <ProfileForm />;
   if (k === "semanal") return <Report kind="semanal" />;
   if (k === "mensal") return <Report kind="mensal" />;

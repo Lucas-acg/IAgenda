@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { APPEARANCE_KEY, applyAppearance } from "@/lib/appearance";
 import { appointmentNoticeKey } from "@/lib/calendar-math";
 import { routineReminder } from "@/lib/routine-reminder";
+import { applyPwaBrand } from "@/lib/pwa-brand";
 import { ProfileAvatar } from "./profile-photo";
 
 const NAV = [
@@ -35,6 +36,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, [data.prefs, ready, path]);
+
+  useEffect(() => {
+    if (!ready) return;
+    return applyPwaBrand(data.prefs.accentColor);
+  }, [ready, data.prefs.accentColor, path]);
 
   return (
     <div className="min-h-dvh md:flex">

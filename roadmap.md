@@ -1,3 +1,10 @@
+# Atualização de design e acessibilidade
+- [ ] Refinar superfícies e animações, respeitando movimento reduzido.
+- [ ] Personalizar favicon, ícones e manifesto com a cor da conta.
+- [ ] Mover texto e animações para Acessibilidade e persistir novas opções.
+- [ ] Adicionar humor, atividades e estatísticas sem remover métricas existentes.
+- [ ] Atualizar documentação e menções visíveis ao Telegram; testar e comitar.
+
 # Ajustes do IAgenda
 - [x] Implementar rotinas recorrentes, migração dos registros, checklist, sequências e gestão em Configurações.
 - [x] Adicionar foto privada de perfil e ajustar quinas das barras de frequência.

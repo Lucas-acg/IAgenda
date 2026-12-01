@@ -14,7 +14,7 @@ export function AppearanceSettings() {
     <section className="space-y-5" aria-labelledby="appearance-title">
       <div className="flex items-center justify-between gap-3">
         <h3 id="appearance-title" className="flex items-center gap-2 font-display text-lg font-semibold"><Palette className="size-5 text-primary" />Aparência</h3>
-        <Button variant="ghost" size="icon" className="size-11 shrink-0" title="Restaurar aparência padrão" aria-label="Restaurar aparência padrão" onClick={() => set(DEFAULT_APPEARANCE)}><RotateCcw /></Button>
+        <Button variant="ghost" size="icon" className="size-11 shrink-0" title="Restaurar aparência padrão" aria-label="Restaurar aparência padrão" onClick={() => set({ accentColor: DEFAULT_APPEARANCE.accentColor, theme: DEFAULT_APPEARANCE.theme, showSummary: DEFAULT_APPEARANCE.showSummary, calendarView: DEFAULT_APPEARANCE.calendarView })}><RotateCcw /></Button>
       </div>
       <fieldset>
         <legend className="mb-2 text-sm font-medium">Tema</legend>
@@ -31,8 +31,6 @@ export function AppearanceSettings() {
         </div>
       </fieldset>
       <div className="divide-y border-y">
-        <AppearanceToggle id="appearance-text" label="Texto ampliado" checked={p.largeText} onChange={(v) => set({ largeText: v })} />
-        <AppearanceToggle id="appearance-motion" label="Animações suaves" checked={p.animations} onChange={(v) => set({ animations: v })} />
         <AppearanceToggle id="appearance-summary" label="Resumo na aba Compromissos" checked={p.showSummary} onChange={(v) => set({ showSummary: v })} />
       </div>
       <fieldset>

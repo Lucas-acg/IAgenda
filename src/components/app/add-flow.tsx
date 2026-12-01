@@ -13,6 +13,7 @@ import { ENTRY_ICON, ENTRY_COLOR } from "./shared";
 import { cn } from "@/lib/utils";
 import { dateTimeSchema } from "@/lib/backup";
 import { ALL_WEEKDAYS, habitSuggestions, habitNameKey } from "@/lib/habit-routines";
+import { MoodPicker } from "./mood-picker";
 import { WeekdayPicker } from "./habit-routines";
 
 type Kind = "menu" | "compromisso" | "acontecimento" | "habito";
@@ -142,6 +143,8 @@ function EntryForm({ date, onDone }: { date?: string | undefined; onDone: () => 
   const { addEntry } = useStore();
   const today = toISODate(new Date());
   const [type, setType] = useState<EntryType>("agua");
+  const [mood, setMood] = useState<number | null>(null);
+  const [activities, setActivities] = useState<string[]>([]);
   const [f, setF] = useState({ date: date && date <= today ? date : today, time: nowTime(), wake: "07:00", note: "", value: "1", hours: "0", minutes: "30", quality: "ok" as "ruim" | "ok" | "boa" });
   useEffect(() => { setF((x) => ({ ...x, value: type === "agua" ? "1" : "" })); }, [type]);
   return (
@@ -152,7 +155,7 @@ function EntryForm({ date, onDone }: { date?: string | undefined; onDone: () => 
       let value = f.value ? Number(f.value) : undefined;
       if (type === "sono") { const [sh = 0, sm = 0] = f.time.split(":").map(Number); const [wh = 0, wm = 0] = f.wake.split(":").map(Number); let minutes = wh * 60 + wm - (sh * 60 + sm); if (minutes <= 0) minutes += 24 * 60; value = Math.round((minutes / 60) * 100) / 100; }
       if (type === "exercicio") value = Number(f.hours) * 60 + Number(f.minutes);
-      if (!addEntry({ type, date: f.date, time: f.time, note: f.note, value, quality: type === "sono" || type === "alimentacao" ? f.quality : undefined })) return;
+      if (!addEntry({ mood, activities, type, date: f.date, time: f.time, note: f.note, value, quality: type === "sono" || type === "alimentacao" ? f.quality : undefined })) return;
       toast.success(`${ENTRY_LABEL[type]} registrado`);
       onDone();
     }}>
@@ -189,6 +192,7 @@ function EntryForm({ date, onDone }: { date?: string | undefined; onDone: () => 
           </div>
         </fieldset>
       )}
+      <MoodPicker mood={mood} activities={activities} onMood={setMood} onActivities={setActivities} />
       <Field id="en-note" label="Observação"><Textarea id="en-note" className="rounded-xl" rows={2} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder={type === "sono" ? "Ex.: acordei várias vezes" : "Opcional"} /></Field>
       <Button type="submit" className="h-12 w-full rounded-xl text-base">Registrar</Button>
     </form>

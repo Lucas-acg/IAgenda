@@ -19,6 +19,7 @@ export interface Appointment {
 }
 export interface Entry {
   id: string; type: EntryType; date: string; time: string; note: string;
+  mood?: number | null | undefined; activities?: string[] | null | undefined;
   value?: number | undefined; quality?: "ruim" | "ok" | "boa" | undefined;
 }
 export interface HabitLog { id: string; name: string; kind: "recorrente" | "pontual"; date: string; time: string; note: string; routine_id?: string | null | undefined; }
@@ -90,7 +91,7 @@ interface Ctx {
   removeRoutine: (id: string) => void;
   toggleRoutine: (id: string, date: string) => void;
   resetAll: () => void;
-  /** Re-reads data from the cloud (e.g. after appointments created from WhatsApp). */
+  /** Re-reads data from the cloud (e.g. after appointments created from Telegram). */
   reload: () => void;
 }
 const StoreCtx = createContext<Ctx | null>(null);

@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ENTRY_LABEL, activityCount, toISODate, useStore, type AppData, type EntryType } from "@/lib/store";
 import { ENTRY_FILL, PageHeader, Section } from "@/components/app/shared";
+import { MoodStatistics } from "@/components/app/mood-statistics";
+import { dailyMood, moodPixel, moodLabel } from "@/lib/mood";
 import { DayRecords } from "@/components/app/day-records";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -17,9 +19,9 @@ export const Route = createFileRoute("/_authenticated/estatisticas")({
   head: () => ({
     meta: [
       { title: "Estatísticas — IAgenda" },
-      { name: "description", content: "Gráficos de hábitos, sono e hidratação, comparações e Year in Pixels." },
+      { name: "description", content: "Humor e atividades, gráficos de hábitos, sono e hidratação, comparações e Year in Pixels." },
       { property: "og:title", content: "Estatísticas — IAgenda" },
-      { property: "og:description", content: "Gráficos de hábitos, sono e hidratação, comparações e Year in Pixels." },
+      { property: "og:description", content: "Humor e atividades, gráficos de hábitos, sono e hidratação, comparações e Year in Pixels." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -91,8 +93,8 @@ function Estatisticas() {
       <PageHeader title="Estatísticas" subtitle="Sua rotina em números" />
       <div role="tablist" aria-label="Período" className="mb-5 flex w-full gap-1 overflow-x-auto rounded-2xl bg-muted p-1 md:w-auto md:inline-flex">
         {PERIODS.map((p) => (
-          <button key={p.k} role="tab" aria-selected={period === p.k} onClick={() => setPeriod(p.k)}
-            className={cn("h-11 flex-1 whitespace-nowrap rounded-xl px-4 text-sm font-semibold md:flex-none", period === p.k ? "bg-card shadow-sm" : "text-muted-foreground")}>{p.l}</button>
+          <Button variant="ghost" key={p.k} role="tab" aria-selected={period === p.k} onClick={() => setPeriod(p.k)}
+            className={cn("h-11 flex-1 whitespace-nowrap rounded-xl px-4 text-sm font-semibold md:flex-none", period === p.k ? "bg-card shadow-sm" : "text-muted-foreground")}>{p.l}</Button>
         ))}
       </div>
 
@@ -102,6 +104,8 @@ function Estatisticas() {
         <Kpi label="Hábitos feitos" value={String(inPeriod.habits.length)} hint="no período" />
         <Kpi label="Compromissos concluídos" value={doneRate === null ? "–" : `${doneRate}%`} hint={`${inPeriod.appts.length} no período`} />
       </div>
+
+      <MoodStatistics entries={inPeriod.entries} period={period} from={from} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="Frequência de acontecimentos" className="card-soft p-4 md:p-5">
@@ -209,7 +213,7 @@ function YearInPixels({ data, selected, onSelect }: { data: AppData; selected: s
   return (
     <section className="card-soft p-4 md:p-5" aria-label="Year in Pixels">
       <div className="mb-3 flex items-center justify-between">
-        <div><h2 className="font-display text-base font-semibold">Year in Pixels</h2><p className="text-xs text-muted-foreground">Cada quadrado é um dia; a cor indica quantos registros houve.</p></div>
+        <div><h2 className="font-display text-base font-semibold">Year in Pixels</h2><p className="text-xs text-muted-foreground">Humor médio por dia; dias sem humor mantêm a frequência de registros.</p></div>
         <div className="flex items-center">
           <Button size="icon" variant="ghost" className="size-11 rounded-xl" aria-label="Ano anterior" onClick={() => setYear(year - 1)}><ChevronLeft className="size-5" /></Button>
           <span className="w-12 text-center font-semibold">{year}</span>
@@ -226,9 +230,9 @@ function YearInPixels({ data, selected, onSelect }: { data: AppData; selected: s
                 {Array.from({ length: 31 }, (_, d) => {
                   if (d >= n) return <span key={d} />;
                   const iso = `${year}-${String(m + 1).padStart(2, "0")}-${String(d + 1).padStart(2, "0")}`;
-                  const c = activityCount(data, iso); const lvl = c === 0 ? 0 : c <= 1 ? 1 : c <= 3 ? 2 : c <= 5 ? 3 : 4;
-                  return <button key={d} onClick={() => onSelect(iso)} aria-label={`${d + 1}/${m + 1}: ${c} registros`} title={`${d + 1}/${m + 1} · ${c} registros`}
-                    className={cn("aspect-square rounded-[3px] transition hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", PIXEL[lvl], iso > today && "opacity-50", selected === iso && "ring-2 ring-foreground", iso === today && "outline outline-1 outline-primary")} />;
+                  const mood = dailyMood(data.entries, iso); const c = activityCount(data, iso); const lvl = c === 0 ? 0 : c <= 1 ? 1 : c <= 3 ? 2 : c <= 5 ? 3 : 4;
+                  return <button key={d} onClick={() => onSelect(iso)} aria-label={`${d + 1}/${m + 1}: ${mood === null ? "Sem humor" : moodLabel(mood)}, ${c} registros`} title={`${d + 1}/${m + 1} · ${mood === null ? "Sem humor" : moodLabel(mood)} · ${c} registros`}
+                    className={cn("aspect-square rounded-[3px] transition hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", mood === null ? PIXEL[lvl] : moodPixel(mood), iso > today && "opacity-50", selected === iso && "ring-2 ring-foreground", iso === today && "outline outline-1 outline-primary")} />;
                 })}
               </div>
             </div>

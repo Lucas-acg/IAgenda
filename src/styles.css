@@ -55,6 +55,11 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-mood-1: var(--mood-1);
+  --color-mood-2: var(--mood-2);
+  --color-mood-3: var(--mood-3);
+  --color-mood-4: var(--mood-4);
+  --color-mood-5: var(--mood-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -69,6 +74,11 @@
 
 :root {
   --radius: 1rem;
+  --mood-1: oklch(0.53 0.15 25);
+  --mood-2: oklch(0.61 0.14 50);
+  --mood-3: oklch(0.65 0.12 85);
+  --mood-4: oklch(0.57 0.13 155);
+  --mood-5: oklch(0.53 0.13 230);
   --background: oklch(0.982 0.008 170);
   --foreground: oklch(0.27 0.03 220);
   --card: oklch(1 0 0);
@@ -221,4 +231,53 @@
   }
 }
 
-.app-bottom-nav { background-color: var(--navigation-background); border-color: var(--primary-soft); }
+.app-bottom-nav { background-color: color-mix(in oklab, var(--navigation-background) 92%, transparent); border-color: var(--primary-soft); }
+
+/* Accessibility stays global, including dialogs and chart labels. */
+:root[data-contrast="high"] {
+  --foreground: oklch(0.12 0 0);
+  --muted-foreground: oklch(0.28 0 0);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --border: oklch(0.4 0 0);
+  --input: var(--border);
+  --primary-readable: oklch(0.18 0 0);
+  --sidebar-accent-foreground: var(--foreground);
+  --mood-1: oklch(0.42 0.15 25);
+  --mood-2: oklch(0.43 0.12 50);
+  --mood-3: oklch(0.42 0.09 85);
+  --mood-4: oklch(0.4 0.1 155);
+  --mood-5: oklch(0.4 0.12 230);
+}
+:root.dark[data-contrast="high"] {
+  --foreground: oklch(1 0 0);
+  --muted-foreground: oklch(0.91 0 0);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --border: oklch(0.77 0 0);
+  --input: var(--border);
+  --primary-readable: oklch(0.97 0 0);
+}
+.dark {
+  --mood-1: oklch(0.78 0.12 25);
+  --mood-2: oklch(0.8 0.12 50);
+  --mood-3: oklch(0.83 0.11 85);
+  --mood-4: oklch(0.8 0.12 155);
+  --mood-5: oklch(0.8 0.11 230);
+}
+:root[data-contrast="high"] .text-primary { color: var(--primary-readable); }
+:root[data-readability="enhanced"] body { line-height: 1.8; }
+:root[data-readability="enhanced"] :is(p, label, li, input, textarea) { line-height: 1.8; }
+:root[data-readability="enhanced"] :is(button, a) { line-height: 1.5; }
+:root[data-focus="strong"] :focus-visible { outline: 3px solid var(--primary-readable) !important; outline-offset: 4px; }
+
+.app-content > div > div { animation: fade-up .3s ease-out both; }
+.app-content :is(ul > li, .card-soft) { animation: fade-up .3s ease-out both; }
+.app-content li:nth-child(2) { animation-delay: 30ms; }
+.app-content li:nth-child(3) { animation-delay: 60ms; }
+.app-content li:nth-child(4) { animation-delay: 90ms; }
+.app-content li:nth-child(n+5) { animation-delay: 120ms; }
+.app-content .card-soft { border-color: color-mix(in oklab, var(--border) 75%, transparent); }
+:root[data-contrast="high"] .app-content .card-soft { border-color: var(--border); }
+.app-content :is(button, a) { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+.app-content button:active { transform: scale(.985); }

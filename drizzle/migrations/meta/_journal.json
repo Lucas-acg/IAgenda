@@ -64,6 +64,13 @@
       "when": 1795882693983,
       "tag": "0008_private_habit_push_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796096327289,
+      "tag": "0009_mood_activities_accessibility",
+      "breakpoints": true
     }
   ]
 }

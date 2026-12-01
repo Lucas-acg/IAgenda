@@ -22,7 +22,7 @@ export async function loadCloudData(userId: string): Promise<{ data: AppData; im
   const profileData = profile.data ?? { user_id: userId, name: "", timezone: "America/Sao_Paulo", height: "", weight: "", wake: "07:00", sleep: "23:00", waterGoal: 8, sleepGoal: 8, legacy_import_offered: false };
   const prefsData = prefs.data ?? { notifications: false, weekStartsMonday: false, ...normalizeAppearance() };
   return { importOffered: profileData.legacy_import_offered, data: validateBackup({
-    profile: profileData, prefs: { ...prefsData, ...normalizeAppearance(prefsData) },
+    profile: profileData, prefs: { ...prefsData, ...normalizeAppearance({ ...prefsData, highContrast: "high_contrast" in prefsData ? prefsData.high_contrast : false, readableText: "readable_text" in prefsData ? prefsData.readable_text : false, strongFocus: "strong_focus" in prefsData ? prefsData.strong_focus : false }) },
     appointments: appointments.data ?? [],
     entries: (entries.data ?? []).map((e) => ({ ...e, value: e.value ?? undefined, quality: e.quality ?? undefined })),
     habits: habits.data ?? [], reminders: reminders.data ?? [], importantDays: importantDays.data ?? [],
