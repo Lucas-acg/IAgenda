@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { ENTRY_LABEL, activityCount, toISODate, useStore, type AppData, type EntryType } from "@/lib/store";
 import { ENTRY_FILL, PageHeader, Section } from "@/components/app/shared";
 import { MoodStatistics } from "@/components/app/mood-statistics";
-import { dailyMood, moodPixel, moodLabel } from "@/lib/mood";
+import { dailyMood, moodPixel, moodLabel, MOODS } from "@/lib/mood";
 import { DayRecords } from "@/components/app/day-records";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -105,7 +105,7 @@ function Estatisticas() {
         <Kpi label="Compromissos concluídos" value={doneRate === null ? "–" : `${doneRate}%`} hint={`${inPeriod.appts.length} no período`} />
       </div>
 
-      <MoodStatistics entries={inPeriod.entries} period={period} from={from} />
+      <MoodStatistics key={period} entries={inPeriod.entries} period={period} from={from} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="Frequência de acontecimentos" className="card-soft p-4 md:p-5">
@@ -239,7 +239,8 @@ function YearInPixels({ data, selected, onSelect }: { data: AppData; selected: s
           );
         })}
       </div>
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-muted-foreground">Menos {PIXEL.map((p) => <span key={p} className={cn("size-3 rounded-[3px]", p)} />)} Mais</div>
+      <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 text-xs text-muted-foreground">{MOODS.map((m) => <span key={m.value} className="flex items-center gap-1"><span className={cn("size-3 rounded-[3px]", m.pixel)} />{m.label}</span>)}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><span>Sem humor: menos</span> {PIXEL.map((p) => <span key={p} className={cn("size-3 rounded-[3px]", p)} />)} <span>mais registros</span></div>
     </section>
   );
 }

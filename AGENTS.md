@@ -32,6 +32,8 @@ use the editor.
 ## App presentation
 - Keep appearance defaults and validation in `src/lib/appearance.ts`; merge them into existing preferences on load and backup restore to preserve older records.
 - Apply appearance preferences through document data attributes and global semantic tokens so dialogs, charts, navigation, and pages share the same presentation.
+- Keep mood scales, activity catalog and association calculations in `src/lib/mood.ts`; shared pure rules keep charts and backups consistent, and require comparison samples before showing an association.
+- Generate personalized PWA resources only in the browser with a stable manifest identity and scoped cleanup; account colors must not change shared installation assets.
 - Normalize legacy colors in the appearance module and apply its shared pre-paint/live theme logic; this prevents flashes and keeps old backups compatible.
 - Serialize cloud saves with revision tracking and accept cloud baselines only with accepted reads; this preserves edits made during requests and safely flushes before sign-out.
 - Keep date-grid and elapsed-time rules in small pure helpers shared with regression tests; this avoids divergent calendar and report calculations.

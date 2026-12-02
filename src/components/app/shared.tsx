@@ -45,7 +45,7 @@ export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIc
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string | undefined; actions?: ReactNode }) {
   return (
-    <header className="page-header mb-5 flex flex-wrap items-end justify-between gap-3">
+    <header className="page-header sticky top-0 z-20 -mx-1 mb-5 flex flex-wrap items-end justify-between gap-3 bg-background/90 px-1 pb-3 pt-2 backdrop-blur-md">
       <div className="min-w-0">
         {subtitle && <p className="text-sm text-muted-foreground first-letter:uppercase">{subtitle}</p>}
         <h1 className="break-words font-display text-2xl font-bold lg:text-3xl">{title}</h1>

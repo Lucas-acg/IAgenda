@@ -3,11 +3,10 @@ import { ResponsiveContainer, LineChart, Line, CartesianGrid, XAxis, YAxis, Tool
 import { Heart, TrendingUp, TrendingDown } from "lucide-react";
 import { Section } from "./shared";
 import { activityInsights, dailyMood, moodLabel, MOODS, type MoodEntry } from "@/lib/mood";
-import { useStore, toISODate } from "@/lib/store";
+import { toISODate } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export function MoodStatistics({ entries, period, from }: { entries: MoodEntry[]; period: number; from: Date }) {
-  const { data } = useStore();
   const moodEntries = entries.filter((e) => typeof e.mood === "number");
   const average = moodEntries.length ? moodEntries.reduce((s, e) => s + (e.mood ?? 0), 0) / moodEntries.length : null;
   const insights = activityInsights(entries);
@@ -38,6 +37,5 @@ export function MoodStatistics({ entries, period, from }: { entries: MoodEntry[]
       <Section title="Atividades mais frequentes">{insights.length ? <ul className="space-y-3">{insights.slice(0, 8).map((a) => <li key={a.id} className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><a.icon className="size-4" /></span><div className="min-w-0 flex-1"><div className="mb-1 flex justify-between gap-3 text-sm"><span>{a.label}</span><b>{a.count}</b></div><div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${a.count / maxCount * 100}%` }} /></div></div></li>)}</ul> : <p className="text-sm text-muted-foreground">Nenhuma atividade registrada no período.</p>}</Section>
       <Section title="Humor e atividades">{correlations.length ? <ul className="divide-y">{correlations.map((a) => { const diff = a.difference ?? 0; const Icon = diff >= 0 ? TrendingUp : TrendingDown; return <li key={a.id} className="flex items-center justify-between gap-3 py-3"><div><p className="font-medium">{a.label}</p><p className="text-xs text-muted-foreground">{a.samples} com · {a.comparison} sem atividade</p></div><span className={cn("flex items-center gap-1 font-semibold", diff >= 0 ? "text-done" : "text-late")}><Icon className="size-4" />{diff > 0 ? "+" : ""}{diff.toFixed(1)}</span></li>; })}</ul> : <p className="text-sm text-muted-foreground">Dados insuficientes: são necessários ao menos 3 registros de humor com e 3 sem cada atividade.</p>}<p className="mt-3 text-xs text-muted-foreground">Diferença na média de humor (escala 1–5). Associação não significa causa.</p></Section>
     </div>
-    {!data.prefs.animations && <span className="sr-only">Movimento reduzido</span>}
   </section>;
 }

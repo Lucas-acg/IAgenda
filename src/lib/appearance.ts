@@ -57,7 +57,7 @@ export function applyAppearance(p: AppearancePrefs, systemDark: boolean) {
   root.dataset["readability"] = p.readableText ? "enhanced" : "standard";
   root.dataset["focus"] = p.strongFocus ? "strong" : "standard";
   root.dataset["motion"] = p.animations ? "on" : "off";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#14191a" : p.accentColor);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", p.accentColor);
 }
 
 // Runs before paint; the same contrast formula is used by live preferences.

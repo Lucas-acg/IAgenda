@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { CalendarClock, Repeat, Sparkles, ChevronLeft } from "lucide-react";
+import { CalendarClock, Repeat, Sparkles, ChevronLeft, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -16,7 +16,7 @@ import { ALL_WEEKDAYS, habitSuggestions, habitNameKey } from "@/lib/habit-routin
 import { MoodPicker } from "./mood-picker";
 import { WeekdayPicker } from "./habit-routines";
 
-type Kind = "menu" | "compromisso" | "acontecimento" | "habito";
+type Kind = "menu" | "compromisso" | "acontecimento" | "habito" | "humor";
 interface AddCtx { open: (k?: Kind, opts?: { date?: string; edit?: Appointment }) => void }
 const Ctx = createContext<AddCtx>({ open: () => {} });
 export const useAdd = () => useContext(Ctx);
@@ -35,6 +35,7 @@ export function AddFlowProvider({ children }: { children: ReactNode }) {
     compromisso: [state.edit ? "Editar compromisso" : "Novo compromisso", "Algo que ainda vai acontecer."],
     acontecimento: ["Registrar acontecimento", "Algo que já aconteceu: sono, refeição, exercício…"],
     habito: ["Registrar hábito ou rotina", "Atividades recorrentes ou pontuais."],
+    humor: ["Registrar humor e atividades", "Seu registro do dia."],
   };
   const body = (
     <div className="space-y-4">
@@ -46,6 +47,7 @@ export function AddFlowProvider({ children }: { children: ReactNode }) {
       {state.kind === "menu" && <Menu onPick={(k) => setState((s) => ({ ...s, kind: k }))} />}
       {state.kind === "compromisso" && <AppointmentForm date={state.date} edit={state.edit} onDone={close} />}
       {state.kind === "acontecimento" && <EntryForm date={state.date} onDone={close} />}
+      {state.kind === "humor" && <EntryForm moodOnly date={state.date} onDone={close} />}
       {state.kind === "habito" && <HabitForm date={state.date} onDone={close} />}
     </div>
   );
@@ -84,14 +86,15 @@ function Menu({ onPick }: { onPick: (k: Kind) => void }) {
     { k: "compromisso" as const, icon: CalendarClock, t: "Compromisso", d: "Futuro: data, hora e lembrete", c: "bg-future/15 text-future" },
     { k: "acontecimento" as const, icon: Sparkles, t: "Acontecimento", d: "Já aconteceu: sono, comida, água…", c: "bg-food/15 text-food" },
     { k: "habito" as const, icon: Repeat, t: "Hábito ou rotina", d: "Marque o que você fez hoje", c: "bg-habit/15 text-habit" },
+    { k: "humor" as const, icon: Heart, t: "Humor e atividades", d: "Como foi seu dia", c: "bg-mood-4/15 text-mood-4" },
   ];
   return (
     <div className="grid gap-3">
       {items.map((i) => (
-        <button key={i.k} onClick={() => onPick(i.k)} className="flex min-h-16 items-center gap-4 rounded-2xl border bg-card p-4 text-left transition hover:border-primary hover:bg-primary-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Button variant="outline" key={i.k} onClick={() => onPick(i.k)} className="flex h-auto min-h-16 items-center justify-start gap-4 whitespace-normal rounded-2xl border bg-card p-4 text-left transition hover:border-primary hover:bg-primary-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <span className={cn("grid size-12 place-items-center rounded-xl", i.c)}><i.icon className="size-6" aria-hidden /></span>
           <span><span className="block font-semibold">{i.t}</span><span className="text-sm text-muted-foreground">{i.d}</span></span>
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -139,10 +142,10 @@ function AppointmentForm({ date, edit, onDone }: { date?: string | undefined; ed
   );
 }
 
-function EntryForm({ date, onDone }: { date?: string | undefined; onDone: () => void }) {
+function EntryForm({ date, moodOnly = false, onDone }: { date?: string | undefined; moodOnly?: boolean; onDone: () => void }) {
   const { addEntry } = useStore();
   const today = toISODate(new Date());
-  const [type, setType] = useState<EntryType>("agua");
+  const [type, setType] = useState<EntryType>(moodOnly ? "outro" : "agua");
   const [mood, setMood] = useState<number | null>(null);
   const [activities, setActivities] = useState<string[]>([]);
   const [f, setF] = useState({ date: date && date <= today ? date : today, time: nowTime(), wake: "07:00", note: "", value: "1", hours: "0", minutes: "30", quality: "ok" as "ruim" | "ok" | "boa" });
@@ -152,14 +155,15 @@ function EntryForm({ date, onDone }: { date?: string | undefined; onDone: () => 
       e.preventDefault();
       if (f.date > today) { toast.error("Acontecimentos são do passado. Para o futuro, crie um compromisso."); return; }
       if (!dateTimeSchema.safeParse(f).success || (type === "sono" && !dateTimeSchema.safeParse({ date: f.date, time: f.wake }).success)) { toast.error("Preencha a data e os horários."); return; }
+      if (moodOnly && mood === null && activities.length === 0 && !f.note.trim()) { toast.error("Escolha um humor, uma atividade ou escreva uma observação."); return; }
       let value = f.value ? Number(f.value) : undefined;
       if (type === "sono") { const [sh = 0, sm = 0] = f.time.split(":").map(Number); const [wh = 0, wm = 0] = f.wake.split(":").map(Number); let minutes = wh * 60 + wm - (sh * 60 + sm); if (minutes <= 0) minutes += 24 * 60; value = Math.round((minutes / 60) * 100) / 100; }
       if (type === "exercicio") value = Number(f.hours) * 60 + Number(f.minutes);
       if (!addEntry({ mood, activities, type, date: f.date, time: f.time, note: f.note, value, quality: type === "sono" || type === "alimentacao" ? f.quality : undefined })) return;
-      toast.success(`${ENTRY_LABEL[type]} registrado`);
+      toast.success(moodOnly ? "Humor e atividades registrados" : `${ENTRY_LABEL[type]} registrado`);
       onDone();
     }}>
-      <fieldset>
+      {!moodOnly && <fieldset>
         <legend className="mb-2 text-sm font-medium">Tipo</legend>
         <div className="grid grid-cols-5 gap-2">
           {(Object.keys(ENTRY_LABEL) as EntryType[]).map((t) => {
@@ -173,7 +177,7 @@ function EntryForm({ date, onDone }: { date?: string | undefined; onDone: () => 
             );
           })}
         </div>
-      </fieldset>
+      </fieldset>}
       <div className="grid grid-cols-2 gap-3">
         <Field id="en-date" label="Data"><Input required id="en-date" type="date" max={today} className="h-11 rounded-xl" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
         <Field id="en-time" label={type === "sono" ? "Hora que dormiu" : "Horário"}><Input required id="en-time" type="time" className="h-11 rounded-xl" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></Field>

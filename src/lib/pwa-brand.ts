@@ -21,12 +21,18 @@ function iconPng(color: string, size: number) {
 export function applyPwaBrand(color: string) {
   const icons = [192, 512].flatMap((size) => { const src = iconPng(color, size); return src ? [{ size, src }] : []; });
   const largest = icons.at(-1); if (!largest) return () => {};
+  const originals: { link: HTMLLinkElement; href: string }[] = [];
   for (const rel of ["icon", "apple-touch-icon"]) {
     const link = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
-    if (link) { link.href = largest.src; link.type = "image/png"; }
+    if (link) { originals.push({ link, href: link.href }); link.href = largest.src; link.type = "image/png"; }
   }
   const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+  const originalManifest = manifest?.href;
   const url = URL.createObjectURL(new Blob([JSON.stringify(personalizedManifest(window.location.origin, color, icons))], { type: "application/manifest+json" }));
   if (manifest) manifest.href = url;
-  return () => URL.revokeObjectURL(url);
+  return () => {
+    for (const original of originals) if (original.link.href === largest.src) original.link.href = original.href;
+    if (manifest?.href === url && originalManifest) manifest.href = originalManifest;
+    URL.revokeObjectURL(url);
+  };
 }

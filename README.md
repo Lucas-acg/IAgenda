@@ -46,6 +46,10 @@ Somente servidor: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_
 - Fotos de perfil e dias importantes: bucket privado `profile-photos`, pasta por usuário, URLs assinadas temporárias. JPG/PNG/WebP, até 5 MB. O backup guarda a referência, não os bytes da foto; em outra conta é preciso reenviar a foto.
 - Novas exportações: arquivo `.iagenda`, criptografado com AES-256-GCM, chave derivada por PBKDF2-SHA256 (310.000 iterações), salt e IV aleatórios. A senha nunca é persistida e não pode ser recuperada. Importações antigas em JSON continuam validadas e exigem confirmação.
 - `src/lib/appearance.ts` e `src/styles.css`: tokens semânticos, contraste e temas.
+- Acessibilidade fica abaixo de Preferências: texto ampliado (112,5%), redução de animações, alto contraste, legibilidade e foco reforçado. As opções antigas continuam salvas; novos campos privados em `preferences` têm padrão desativado. Movimento reduzido do sistema prevalece. Legibilidade amplia entrelinha sem alterar o espaçamento global. Alto contraste não equivale a uma certificação WCAG AAA de toda a aplicação.
+- Acontecimentos podem incluir humor (1–5) e atividades em Saúde, Social, Trabalho/Estudos, Lazer e Hábitos. Os campos opcionais em `entries` preservam registros e backups antigos. `src/lib/mood.ts` concentra catálogo e cálculos; `mood-statistics.tsx` usa Recharts com tooltip e escala fixa para os períodos existentes.
+- Estatísticas mantêm todos os indicadores anteriores e acrescentam média/distribuição de humor, variação diária, frequência de atividades e associação com o humor. A associação compara médias de registros com/sem a atividade e exige ao menos três amostras em cada grupo; não mede causalidade. No Year in Pixels, humor médio define a cor quando disponível; dias sem humor conservam a frequência original.
+- Referência de pesquisa: [Daylio — estatísticas de atividades e humor](https://daylio.net/faq/docs/daylio-faq/about/activity-and-mood-statistics/). O cálculo do IAgenda é próprio e não replica a fórmula ou os índices de confiança proprietários do Daylio.
 - `src/lib/whatsapp/`: lógica de Telegram, extração de IA e caixa de entrada durável. Os nomes das tabelas `wa_*` e a API pública permanecem por compatibilidade.
 - Webhook registrado: `POST /api/public/whatsapp/webhook`, protegido pelo cabeçalho `X-Telegram-Bot-Api-Secret-Token`. Apenas mensagens de texto privadas são aceitas. O worker `/api/public/whatsapp/worker` exige seu segredo de agendamento.
 - `drizzle/migrations/`: alterações gerenciadas pelo Lovable; não editar o histórico ou os arquivos gerados.
@@ -55,6 +59,12 @@ O Telegram confirma a criação de compromissos; não envia lembretes proativos.
 O envio é preparado pela função privada `claim_habit_push_notifications`, que considera fuso do perfil, dia programado, horário, preferência global e conclusão do hábito. Cada dispositivo/hábito/data/horário é reivindicado uma única vez. Resultados desconhecidos não são reenviados automaticamente. Dispositivos expirados são removidos. Sair remove a inscrição do dispositivo para preservar privacidade.
 
 O agendamento gerenciado `iagenda-habit-notifications` chama `POST /api/public/jobs/habit-notifications` a cada minuto (1.440 verificações por dia), com autenticação gerenciada por `authenticateCronRequest`; requer publicar essa rota antes de funcionar no endereço público. O sistema e o aparelho podem atrasar ou bloquear a entrega. O manifesto permite instalação, mas não garante edição e sincronização offline.
+
+## Ícones personalizados e instalação
+
+Ao carregar a conta ou trocar a cor, `src/lib/pwa-brand.ts` gera PNGs locais de 192 e 512 px via Canvas e atualiza favicon, apple-touch-icon, manifesto e theme-color. O manifesto mantém identidade, escopo e endereço inicial estáveis, sem dados privados e sem modificar os arquivos públicos compartilhados. URLs temporárias são liberadas ao sair ou atualizar a cor. O manifesto público continua como fallback.
+
+A atualização do ícone já instalado depende do navegador e do sistema: não é possível garantir alteração instantânea na tela inicial (especialmente no iOS). Se não atualizar, abra a conta com a cor escolhida e reinstale o atalho/PWA. Os dados continuam na conta. Teste a instalação no aparelho real após publicar.
 
 ## Publicação
 
